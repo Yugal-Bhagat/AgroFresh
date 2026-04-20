@@ -13,7 +13,11 @@ const Product = () => {
 
   const [reviews, setReviews] = useState([]);
   const [showReviewForm, setShowReviewForm] = useState(false);
-  const [newReview, setNewReview] = useState({ name: '', rating: 5, comment: '' });
+
+  // ✅ fixed state (no name)
+  const [newReview, setNewReview] = useState({ rating: 5, comment: '' });
+
+  const user = JSON.parse(localStorage.getItem("user"));
 
   useEffect(() => {
     const fetchData = async () => {
@@ -22,7 +26,6 @@ const Product = () => {
         const data = await res.json();
 
         setProduct(data);
-        setReviews([]); // until backend reviews
 
         const res2 = await fetch(`http://localhost:5000/api/products`);
         const allProducts = await res2.json();
@@ -39,13 +42,25 @@ const Product = () => {
 
     fetchData();
     window.scrollTo(0, 0);
+
+    // ✅ fetch reviews
+    const fetchReviews = async () => {
+      try {
+        const res = await fetch(`http://localhost:5000/api/reviews/${id}`);
+        const data = await res.json();
+        setReviews(data);
+      } catch (err) {
+        console.error(err);
+      }
+    };
+
+    fetchReviews();
   }, [id]);
 
   if (!product) {
     return <div className="product-not-found">Product not found</div>;
   }
 
-  // ✅ FIXED (no fake data)
   const images = product.images || [];
 
   const handleQuantityChange = (e) => {
@@ -53,27 +68,116 @@ const Product = () => {
     if (val > 0 && val <= product.stock) setQuantity(val);
   };
 
-  const handleReviewSubmit = (e) => {
-    e.preventDefault();
+  const handleDeleteProduct = async () => {
+    const confirmDelete = window.confirm("Are you sure you want to delete this product?");
+    if (!confirmDelete) return;
 
-    const review = {
-      id: Date.now(),
-      user: newReview.name,
-      rating: newReview.rating,
-      comment: newReview.comment,
-      date: new Date().toISOString().split('T')[0],
-    };
+    try {
+      const token = localStorage.getItem("token");
 
-    setReviews([review, ...reviews]);
-    setNewReview({ name: '', rating: 5, comment: '' });
-    setShowReviewForm(false);
+      const res = await fetch(
+        `http://localhost:5000/api/products/${product._id}`,
+        {
+          method: "DELETE",
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+
+      const data = await res.json();
+
+      if (!res.ok) {
+        alert(data.message);
+        return;
+      }
+
+      alert("Product deleted");
+
+      // redirect after delete
+      window.location.href = "/marketplace";
+
+    } catch (err) {
+      console.error(err);
+    }
   };
 
-  const totalReviews = reviews.length;
-  const avgRating =
-    totalReviews > 0
-      ? (reviews.reduce((acc, r) => acc + r.rating, 0) / totalReviews).toFixed(1)
-      : product.rating;
+  // ✅ add review
+  const handleReviewSubmit = async (e) => {
+    e.preventDefault();
+
+    try {
+      const token = localStorage.getItem("token");
+
+      const res = await fetch("http://localhost:5000/api/reviews", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          rating: newReview.rating,
+          comment: newReview.comment,
+          productId: id,
+        }),
+      });
+
+      const data = await res.json();
+
+      if (!res.ok) {
+        alert(data.message);
+        return;
+      }
+
+      const updated = await fetch(`http://localhost:5000/api/reviews/${id}`);
+      setReviews(await updated.json());
+
+      setNewReview({ rating: 5, comment: '' });
+      setShowReviewForm(false);
+    } catch (err) {
+      console.error(err);
+    }
+  };
+
+  // ✅ delete review
+  const handleDeleteReview = async (reviewId) => {
+    try {
+      const token = localStorage.getItem("token");
+
+      const res = await fetch(
+        `http://localhost:5000/api/reviews/${reviewId}`,
+        {
+          method: "DELETE",
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+
+      const data = await res.json();
+
+      if (!res.ok) {
+        alert(data.message);
+        return;
+      }
+
+      const updated = await fetch(`http://localhost:5000/api/reviews/${id}`);
+      setReviews(await updated.json());
+    } catch (err) {
+      console.error(err);
+    }
+  };
+
+  // ✅ backend rating
+  const avgRating = product.rating;
+  const totalReviews = product.numReviews;
+
+  console.log("product.farmer:", product.farmer);
+  console.log("user:", user);
+  console.log("compare:",
+    (product.farmer?._id || product.farmer)?.toString(),
+    user?._id?.toString()
+  );
 
   return (
     <div className="product-page">
@@ -110,10 +214,22 @@ const Product = () => {
             </div>
           </div>
 
+       
+
           {/* MIDDLE */}
           <div className="product-info">
-            <h1 className="product-title">{product.name}</h1>
 
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+              <h1 className="product-title">{product.name}</h1>
+              {(product.farmer?._id || product.farmer)?.toString() === user?._id?.toString() && (
+                <button
+                  className="delete-product-btn"
+                  onClick={handleDeleteProduct}
+                >
+                  Delete
+                </button>
+              )}
+            </div>
             <div className="product-rating">
               <span className="rating-stars">⭐ {avgRating}</span>
               <span className="rating-count">({product.numReviews} reviews)</span>
@@ -125,7 +241,7 @@ const Product = () => {
               <span className="price-unit">/{product.quantityUnit}</span>
             </div>
 
-            {/* ✅ FIXED SELLER */}
+            {/* SELLER */}
             <div className="product-seller">
               <div className="seller-row">
                 <span className="seller-name">
@@ -140,7 +256,6 @@ const Product = () => {
                 <span className="seller-phone">
                   📞 {product.farmer?.mobile || "N/A"}
                 </span>
-
                 <span className="seller-location">
                   📍 {product.farmer?.address || "Unknown"}
                 </span>
@@ -187,7 +302,7 @@ const Product = () => {
             </div>
           </div>
 
-          {/* RIGHT SIDEBAR (UI SAME, FIXED DATA) */}
+          {/* RIGHT */}
           <div className="product-sidebar">
             <div className="seller-card">
               <h4>Seller Information</h4>
@@ -209,7 +324,7 @@ const Product = () => {
           </div>
         </div>
 
-        {/* REVIEWS (same UI, local state for now) */}
+        {/* REVIEWS */}
         <div className="reviews-section">
           <h2>Customer Reviews</h2>
 
@@ -233,37 +348,44 @@ const Product = () => {
           {showReviewForm && (
             <div className="review-form">
               <h3>Write Your Review</h3>
-              <form onSubmit={handleReviewSubmit}>
-
+              <form onSubmit={handleReviewSubmit} autoComplete="off">
                 <div className="form-group">
-                  <label>Your Name</label>
-                  <input
-                    type="text"
-                    value={newReview.name}
+                  <select
+                    id="rating"
+                    name="rating"
+                    value={newReview.rating}
                     onChange={(e) =>
-                      setNewReview({ ...newReview, name: e.target.value })
+                      setNewReview({
+                        ...newReview,
+                        rating: Number(e.target.value)
+                      })
                     }
-                    placeholder="Enter your name"
                     required
-                  />
+                  >
+                    <option value={5}>⭐⭐⭐⭐⭐</option>
+                    <option value={4}>⭐⭐⭐⭐</option>
+                    <option value={3}>⭐⭐⭐</option>
+                    <option value={2}>⭐⭐</option>
+                    <option value={1}>⭐</option>
+                  </select>
+                  <label htmlFor="rating">Rating</label>
                 </div>
-
                 <div className="form-group">
-                  <label>Your Review</label>
                   <textarea
+                    id="comment"
+                    name="comment"
                     value={newReview.comment}
                     onChange={(e) =>
                       setNewReview({ ...newReview, comment: e.target.value })
                     }
-                    placeholder="Write your experience..."
+                    placeholder=" "
                     required
                   />
+                  <label htmlFor="comment">Your Review</label>
                 </div>
-
                 <button type="submit" className="submit-review-btn">
                   Submit Review
                 </button>
-
               </form>
             </div>
           )}
@@ -271,9 +393,16 @@ const Product = () => {
           <div className="reviews-list">
             {reviews.length > 0 ? (
               reviews.map((r) => (
-                <div key={r.id} className="review-card">
-                  <p><strong>{r.user}</strong></p>
+                <div key={r._id} className="review-card">
+                  <p><strong>{r.user?.name}</strong></p>
+                  <p>⭐ {r.rating}</p>
                   <p>{r.comment}</p>
+
+                  {r.user?._id === user?._id && (
+                    <button onClick={() => handleDeleteReview(r._id)}>
+                      Delete
+                    </button>
+                  )}
                 </div>
               ))
             ) : (
@@ -282,7 +411,7 @@ const Product = () => {
           </div>
         </div>
 
-        {/* RELATED (UI SAME GRID) */}
+        {/* RELATED */}
         <div className="related-products">
           <h2>Related Products</h2>
 

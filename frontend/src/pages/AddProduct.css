@@ -44,19 +44,62 @@
 }
 
 /* 🔥 FIXED FORM GROUP */
+/* Floating label group */
 .form-group {
+    position: relative;
     flex: 1 1 0;
     min-width: 0;
+    margin-bottom: 0;
     display: flex;
     flex-direction: column;
+    justify-content: flex-end;
 }
 
-/* Labels */
+.form-group input,
+.form-group textarea {
+    width: 100%;
+    padding: 12px 12px 12px 0;
+    border-radius: 10px;
+    border: 1.5px solid #c8e6c9;
+    font-size: 0.95rem;
+    background: transparent;
+    outline: none;
+}
+
+.form-group input:focus,
+.form-group textarea:focus {
+    border-color: #2e7d32;
+}
+
 .form-group label {
-    font-size: 0.9rem;
-    margin-bottom: 6px;
-    color: #1b5e20;
+    position: absolute;
+    top: 12px;
+    left: 0;
+    color: #9aa7a0;
+    pointer-events: none;
+    transition: 0.2s ease all;
+    font-size: 1rem;
+    background: white;
+    padding: 0 4px;
+    margin-left: 8px;
+}
+
+.form-group input:focus~label,
+.form-group input:not(:placeholder-shown)~label,
+.form-group textarea:focus~label,
+.form-group textarea:not(:placeholder-shown)~label {
+    top: -12px;
+    left: 0;
+    font-size: 0.85rem;
+    color: #2e7d32;
     font-weight: 600;
+    background: white;
+    padding: 0 4px;
+}
+
+.form-group input::placeholder,
+.form-group textarea::placeholder {
+    color: transparent;
 }
 
 /* Inputs */
@@ -80,7 +123,15 @@
 .form-group textarea {
     min-height: 120px;
 }
+.error-input {
+    border: 1px solid #e53935 !important;
+}
 
+.error-text {
+    color: #e53935;
+    font-size: 12px;
+    margin-top: 4px;
+}
 /* Button */
 .submit-btn {
     margin-top: 10px;

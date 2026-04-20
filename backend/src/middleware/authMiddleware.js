@@ -18,9 +18,9 @@ const protect = async (req, res, next) => {
     // 🔥 IMPORTANT FIX
     const user = await User.findById(decoded.userId).select("-password");
 
-    console.log("Decoded JWT:", decoded);
-    console.log("User found:", user);
-    console.log("Request user:", req.body);
+    // console.log("Decoded JWT:", decoded);
+    // console.log("User found:", user);
+    // console.log("Request user:", req.body);
 
     if (!user) {
       return res.status(401).json({ message: "User not found" });

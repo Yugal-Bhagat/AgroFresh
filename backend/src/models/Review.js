@@ -1,7 +1,21 @@
 import mongoose from "mongoose";
 
-const reviewSchema = new mongoose.Schema(
+export const reviewSchema = new mongoose.Schema(
   {
+    rating: {
+      type: Number,
+      required: [true, "Rating is required"],
+      min: 1,
+      max: 5,
+    },
+
+    comment: {
+      type: String,
+      required: [true, "Comment is required"],
+      trim: true,
+      maxlength: [500, "Comment cannot exceed 500 characters"],
+    },
+
     user: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "User",
@@ -13,17 +27,15 @@ const reviewSchema = new mongoose.Schema(
       ref: "Product",
       required: true,
     },
-
-    rating: {
-      type: Number,
-      required: true,
-    },
-
-    comment: {
-      type: String,
-    },
   },
-  { timestamps: true },
+  {
+    timestamps: true,
+  },
 );
 
-export default mongoose.model("Review", reviewSchema);
+
+reviewSchema.index({ product: 1 });
+
+const Review = mongoose.model("Review", reviewSchema);
+
+export default Review;
