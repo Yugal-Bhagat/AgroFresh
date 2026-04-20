@@ -17,7 +17,10 @@ const Product = () => {
   // ✅ fixed state (no name)
   const [newReview, setNewReview] = useState({ rating: 5, comment: '' });
 
+
+  // Compatibility: support both _id and id for user
   const user = JSON.parse(localStorage.getItem("user"));
+  const userId = user?._id || user?.id;
 
   useEffect(() => {
     const fetchData = async () => {
@@ -172,12 +175,9 @@ const Product = () => {
   const avgRating = product.rating;
   const totalReviews = product.numReviews;
 
-  console.log("product.farmer:", product.farmer);
-  console.log("user:", user);
-  console.log("compare:",
-    (product.farmer?._id || product.farmer)?.toString(),
-    user?._id?.toString()
-  );
+  // Debug: verify IDs
+  console.log("farmerId:", product.farmer?._id);
+  console.log("userId:", userId);
 
   return (
     <div className="product-page">
@@ -214,14 +214,14 @@ const Product = () => {
             </div>
           </div>
 
-       
+
 
           {/* MIDDLE */}
           <div className="product-info">
 
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
               <h1 className="product-title">{product.name}</h1>
-              {(product.farmer?._id || product.farmer)?.toString() === user?._id?.toString() && (
+              {product.farmer?._id?.toString() === userId?.toString() && (
                 <button
                   className="delete-product-btn"
                   onClick={handleDeleteProduct}
