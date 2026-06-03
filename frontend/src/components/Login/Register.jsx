@@ -17,10 +17,10 @@ const handleSubmit = async (e) => {
     userType: formData.get("userType"),
   };
 
-  console.log("Sending Data:", data); // ✅ DEBUG
+  // console.log("Sending Data:", data); // ✅ DEBUG
 
   try {
-    console.log("Submitting form...");
+    // console.log("Submitting form...");
     if (data.password !== data.confirmPassword) {
       alert("Passwords do not match");
       return;
@@ -52,7 +52,7 @@ const handleSubmit = async (e) => {
       alert(result.errors ? result.errors.join("\n") : result.message);
     }
   } catch (error) {
-    console.error("Error:", error);
+    // console.error("Error:", error);
   }
 };
 

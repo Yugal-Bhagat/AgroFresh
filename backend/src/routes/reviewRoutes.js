@@ -1,15 +1,19 @@
 import express from "express";
-import {
-  createReview,
-  getProductReviews,
-  deleteReview,
-} from "../controllers/reviewController.js";
 import protect from "../middleware/authMiddleware.js";
-
 const router = express.Router();
 
-router.get("/product/:productId", getProductReviews);
-router.post("/product/:productId", protect, createReview);
-router.delete("/:id", protect, deleteReview);
+import {
+  addReview,
+  getProductReviews,
+  updateReview,
+  deleteReview,
+} from "../controllers/reviewController.js";
+
+
+router.post("/", protect, addReview);
+router.get("/:productId", getProductReviews);
+router.put("/:reviewId", protect, updateReview);
+router.delete("/:reviewId", protect, deleteReview);
+
 
 export default router;

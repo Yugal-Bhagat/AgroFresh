@@ -4,6 +4,7 @@ import {
   getAllProducts,
   getProductById,
   getFarmerProducts,
+  deleteProduct
 } from "../controllers/productController.js";
 
 import protect from "../middleware/authMiddleware.js";
@@ -15,5 +16,6 @@ router.post("/", protect, productMediaUpload, addProduct);
 router.get("/", getAllProducts);
 router.get("/farmer/my-products", protect, getFarmerProducts);
 router.get("/:id", getProductById);
+router.delete("/:id", protect, deleteProduct);
 
 export default router;

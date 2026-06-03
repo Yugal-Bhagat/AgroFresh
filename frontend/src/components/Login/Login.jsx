@@ -36,13 +36,9 @@ const Login = () => {
       if (res.ok) {
         // Store token and user data
         localStorage.setItem("token", data.token);
+        // Store full user object for compatibility
+        localStorage.setItem("user", JSON.stringify(data.user));
         localStorage.setItem("userType", data.user.userType);
-        localStorage.setItem("userName", data.user.fullName);
-        localStorage.setItem("userId", data.user._id);
-
-        // Merge guest cart with server-side cart
-        await mergeWithBackend();
-
         // Redirect based on userType
         if (data.user.userType === "farmer") {
           navigate("/farmer-dashboard");
@@ -72,6 +68,10 @@ const Login = () => {
   };
 
   return (
+<<<<<<< HEAD
+=======
+
+>>>>>>> 6edabe5c8f0845f29f6c8e66a9e2024308805ed4
     <div className="login-page">
       <div className="login-wrapper">
         {/* Left Section */}
